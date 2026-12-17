@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+  <meta name="theme-color" content="#06152b">
+  <title>星渊守卫 · 浮空遗迹</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath fill='%233dc8fb' stroke='%23ffde90' stroke-width='2' d='M24 2 41 20 24 46 7 20Z'/%3E%3Cpath fill='%23beffff' d='M24 2 29 21 19 21Z'/%3E%3Cpath fill='%233c59db' d='M7 20 29 21 24 46Z'/%3E%3C/svg%3E">
+  <link rel="preload" href="assets/realm.webp" as="image">
+  <link rel="stylesheet" href="style.css">
+  <script src="src/maps.js" defer></script>
+  <script src="src/game.js" defer></script>
+  <script src="src/audio.js" defer></script>
+  <script src="src/effects.js" defer></script>
+  <script src="src/motion.js" defer></script>
+  <script src="src/beasts.js" defer></script>
+  <script src="src/walkers.js" defer></script>
+  <script src="src/flight.js" defer></script>
+  <script src="src/burrow.js" defer></script>
+  <script src="src/render.js" defer></script>
+  <script src="src/showcase.js" defer></script>
+  <script src="src/app.js" defer></script>
+</head>
+<body>
+<template id="collection">
+  <p><a class="map-link" href="../../" style="display:inline-grid;place-items:center;min-height:36px;min-width:88px;font-size:max(14px,1em)">返回合集</a></p>
+</template>
+<main id="stage" aria-label="星渊守卫塔防游戏">
+  <div id="world">
+    <canvas id="ground"></canvas>
+    <canvas id="action" aria-label="战场，从左侧传送门沿石路守卫右侧的水晶"></canvas>
+    <div id="places"></div>
+  </div>
+  <div id="shade"></div>
+  <div id="hurt"></div>
+
+  <header id="hud">
+    <div class="wealth">
+      <div class="counter life" aria-label="水晶生命"><span class="stat-gem" data-sprite="heart"></span><strong id="hp">20</strong><span class="max">/ 20</span></div>
+      <div class="counter money" aria-label="金币"><span class="stat-gem" data-sprite="coins"></span><strong id="gold">280</strong></div>
+    </div>
+    <button id="maps" class="control" aria-haspopup="dialog" title="切换地图">
+      <svg viewBox="0 0 32 30" aria-hidden="true">
+        <path d="M2 6 11 2 21 6 30 2V24L21 28 11 24 2 28Z" fill="#af793b" stroke="#ffeab6" stroke-linejoin="round" stroke-width="1.7"/>
+        <path d="M2 6 11 2V24L2 28ZM21 6 30 2V24L21 28Z" fill="#ffe3a1"/>
+        <path d="M6 20C11 12 13 22 20 13" stroke="#663210" stroke-width="2" stroke-dasharray="2 3" stroke-linecap="round" fill="none"/>
+        <path d="m21 8 5 4m-5 1 5-6" fill="none" stroke="#b02c31" stroke-width="2.5" stroke-linecap="round"/>
+      </svg>
+      <span>浮空遗迹</span>
+      <svg class="chevron" viewBox="0 0 18 12" aria-hidden="true"><path d="m2 2 7 7 7-7" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" fill="none"/></svg>
+    </button>
+    <button id="banner" type="button" aria-label="查看本波敌人">
+      <svg viewBox="0 0 418 114" aria-hidden="true" class="heraldry">
+        <defs>
+          <linearGradient id="metal" x2="0" y2="1">
+            <stop stop-color="#fff6ba"/><stop offset=".2" stop-color="#bc7b3c"/><stop offset=".48" stop-color="#ffeda6"/><stop offset=".77" stop-color="#ac6a35"/><stop offset="1" stop-color="#f8d883"/>
+          </linearGradient>
+          <linearGradient id="lapis" x2="0" y2="1"><stop stop-color="#224571"/><stop offset=".5" stop-color="#0f2447"/><stop offset="1" stop-color="#050e24"/></linearGradient>
+          <linearGradient id="sapphire" x1="0" x2="1" y2=".6"><stop stop-color="#baffff"/><stop offset=".45" stop-color="#31d5ff"/><stop offset="1" stop-color="#1255da"/></linearGradient>
+          <g id="plume" stroke-linejoin="round">
+            <path d="M84 80 Q47 79 28 51 L46 56 Q27 43 11 17 Q33 29 66 25 L90 30Z" fill="#122441" stroke="#271d22" stroke-width="6"/>
+            <path d="M86 79 Q54 79 30 52 L51 58 Q26 42 11 16 Q36 28 70 25 L89 29 71 40 Q45 39 26 29 Q43 47 69 47 L66 52 51 50 73 65 78 65Z" fill="url(#metal)" stroke="#855229" stroke-width="1.5"/>
+            <path d="M13 17 Q35 28 65 25 M31 52 51 58" stroke="#ffeaaa" fill="none" stroke-width="2"/>
+            <path d="M75 16 53 23 69 54 88 64" stroke="url(#metal)" stroke-width="3" fill="#122745"/>
+          </g>
+        </defs>
+        <use href="#plume"/><use href="#plume" transform="translate(418 0) scale(-1 1)"/>
+        <path d="M70 -10H348L340 51 321 81 246 87 209 103 172 87 97 81 78 51Z" fill="#0a0f21" stroke="#1b1220" stroke-width="8"/>
+        <path d="M70 -10H348L340 51 321 81 246 87 209 103 172 87 97 81 78 51Z" fill="url(#lapis)" stroke="url(#metal)" stroke-width="4"/>
+        <path d="M78 0 85 50 101 74 174 80 209 95 244 80 317 74 333 50 340 0" fill="none" stroke="#d4954c" stroke-width="1.3"/>
+        <path d="M85 0 92 51 103 68 315 68 326 51 333 0Z" fill="#112544" opacity=".45"/>
+        <g stroke="url(#metal)" stroke-width="2.7" fill="#1a314b">
+          <path d="M80 22 91 43 83 62 71 41Z M338 22 327 43 335 62 347 41Z"/>
+          <path d="M165 82Q195 82 209 74 223 82 253 82L231 90 209 105 187 90Z"/>
+        </g>
+        <path d="M209 71 224 86 209 106 194 86Z" fill="url(#sapphire)" stroke="url(#metal)" stroke-width="3"/>
+        <path d="M209 74 212 86 198 86Z" fill="#e2ffff"/>
+        <path d="M212 86 220 86 209 102Z" fill="#003098"/>
+      </svg>
+      <span class="wave"><span>波次</span> <b id="count">1</b><i>/</i><span class="limit">20</span></span>
+      <span class="track" id="track"></span>
+    </button>
+    <nav aria-label="游戏控制">
+      <button id="sound" class="control" aria-label="关闭声音" aria-pressed="true">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 11H10L18 4Q19.5 3 19.5 5V27Q19.5 29 18 28L10 21H4Q2 21 2 19V13Q2 11 4 11Z"/>
+          <g stroke="currentColor" stroke-linecap="round" stroke-width="2.6" fill="none">
+            <path class="on" d="M23 11Q27 16 23 21M26.5 6Q34 16 26.5 26"/><path class="off" d="M23 12 30 20M30 12 23 20"/>
+          </g>
+        </svg>
+      </button>
+      <button id="speed" class="control" aria-label="切换游戏倍速"><strong>1×</strong>
+        <svg viewBox="0 0 25 20" aria-hidden="true"><path d="M1 2Q1 0 3 1L13 9V2Q13 0 15 1L24 9Q25 10 24 11L15 19Q13 20 13 18V11L3 19Q1 20 1 18Z"/></svg>
+      </button>
+      <button id="pause" class="control" aria-label="暂停游戏"><svg viewBox="0 0 30 30" aria-hidden="true"><rect x="4" y="3" width="8" height="24" rx="2"/><rect x="18" y="3" width="8" height="24" rx="2"/></svg></button>
+      <button id="intel" class="control" aria-haspopup="dialog">
+        <span></span><span class="portraits"></span>
+        <svg viewBox="0 0 18 12" aria-hidden="true"><path d="m2 2 7 7 7-7" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" fill="none"/></svg>
+      </button>
+    </nav>
+  </header>
+
+  <div id="boss" hidden><strong>深渊领主</strong><span><i></i></span><b></b></div>
+  <div id="combo" hidden aria-live="polite"><strong></strong><span></span></div>
+  <div id="tools">
+    <div id="skills" role="group" aria-label="战场法术"></div>
+    <div id="deck" role="group" aria-label="建造防御塔"></div>
+    <button id="start" class="primary">
+      <span class="jewel"></span><span class="jewel"></span>
+      <span class="face"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 4Q4 1 7 2L29 14Q32 16 29 18L7 30Q4 31 4 28Z"/></svg><strong>开始战斗</strong><small hidden></small></span>
+    </button>
+  </div>
+  <div id="float" hidden></div>
+  <div id="hint" hidden><span></span><button class="close" aria-label="取消选择">×</button></div>
+  <div id="notice" role="status" hidden></div>
+  <aside id="info" hidden></aside>
+  <section id="veil" hidden><div id="window" role="dialog" aria-modal="true" aria-labelledby="title"></div></section>
+  <div id="loading"><div class="load-gem"></div><span>星渊守卫</span></div>
+</main>
+</body>
+</html>

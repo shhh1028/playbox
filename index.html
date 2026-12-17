@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#090d30">
+  <meta name="description" content="在 Playbox 挑一款小游戏，打开就能玩。">
+  <title>Playbox · 游戏合集</title>
+  <link rel="icon" href="./assets/pad.svg">
+  <link rel="stylesheet" href="./src/style.css">
+  <script type="module" src="./src/main.js"></script>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <img src="./assets/pad.svg" alt="" width="48" height="36">
+      <img src="./assets/wordmark.svg" alt="Playbox" width="144" height="21">
+    </div>
+    <div class="tools">
+      <button type="button" id="sound" aria-label="大厅音效" title="关闭大厅音效" aria-pressed="true">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor" stroke-width="1.5"/>
+          <path class="on" d="M16 8.5a5 5 0 0 1 0 7M19 5.4a9 9 0 0 1 0 13.2"/>
+          <path class="off" d="m16 9.5 5 5m0-5-5 5"/>
+        </svg>
+      </button>
+      <button type="button" id="full" title="全屏" aria-label="全屏" aria-pressed="false" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path class="off" d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/>
+          <path class="on" d="M4 9h5V4m6 0v5h5m0 6h-5v5m-6 0v-5H4"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+  <main>
+    <h1>
+      <svg class="sparkles" aria-hidden="true" viewBox="0 0 54 42">
+        <g id="stars">
+          <path fill="#ffda55" d="M28 0h6v8h3v5h5v3h8v5h-8v3h-5v5h-3v8h-6v-8h-3v-5h-5v-3h-8v-5h8v-3h5V8h3z"/>
+          <path fill="#fff8bf" d="M29 12h4v4h4v4h-4v5h-4v-5h-4v-4h4z"/>
+          <path fill="#b7a6ff" d="M6 28h4v5h5v4h-5v5H6v-5H1v-4h5z"/>
+        </g>
+      </svg>
+      <img src="./assets/select.svg" alt="选择游戏" width="270" height="69">
+      <svg class="sparkles" aria-hidden="true" viewBox="0 0 54 42"><use href="#stars"/></svg>
+    </h1>
+    <div class="subtitle" aria-hidden="true">SELECT GAME</div>
+    <section class="games" aria-label="游戏列表">
+      
+      <a class="game" href="./games/starwatch/" aria-label="开始游戏，星渊守卫" aria-describedby="details-starwatch">
+        <div class="poster">
+          <img class="cover" src="./covers/starwatch.webp" alt="" width="1200" height="675">
+          <span class="category"><img src="./covers/starwatch-badge.svg" alt="">策略塔防</span>
+        </div>
+        <div class="caption">
+          <div class="copy">
+            <h2>星渊守卫</h2>
+            <p id="details-starwatch">自由布塔，守护四片秘境的水晶。</p>
+          </div>
+          <span class="play"><svg viewBox="0 0 12 14" aria-hidden="true">
+            <path d="M1 0h2v1h2v2h2v1h2v2h2v2H9v2H7v1H5v2H3v1H1z"/>
+          </svg>开始游戏</span>
+        </div>
+      </a>
+      <a class="game" href="./games/coast-rush/" aria-label="开始游戏，疾风海岸" aria-describedby="details-coast-rush">
+        <div class="poster">
+          <img class="cover" src="./covers/coast-rush.webp" alt="" width="1200" height="675">
+          <span class="category"><img src="./covers/coast-rush-badge.svg" alt="">赛车竞速</span>
+        </div>
+        <div class="caption">
+          <div class="copy">
+            <h2>疾风海岸</h2>
+            <p id="details-coast-rush">和小橘一起漂移，冲刺十条赛道。</p>
+          </div>
+          <span class="play"><svg viewBox="0 0 12 14" aria-hidden="true">
+            <path d="M1 0h2v1h2v2h2v1h2v2h2v2H9v2H7v1H5v2H3v1H1z"/>
+          </svg>开始游戏</span>
+        </div>
+      </a>
+    </section>
+    <aside class="hints" aria-label="键盘操作提示">
+      <span><kbd>←</kbd><kbd>→</kbd>切换游戏</span>
+      <span><kbd>Enter</kbd>开始游戏</span>
+    </aside>
+  </main>
+</body>
+</html>
