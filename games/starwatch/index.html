@@ -63,6 +63,9 @@ canvas {display:block}
 #speed.fast strong {color:#60fff3}
 #sound .off, #sound.muted .on {display:none}
 #sound.muted .off {display:block}
+#fullscreen svg {fill:none}
+#fullscreen .shrink, #fullscreen.active .expand {display:none}
+#fullscreen.active .shrink {display:block}
 #maps {position:absolute;top:calc(100% + 13rem);width:auto;height:48rem;padding:0 17rem;gap:12rem;color:#ffefc2;letter-spacing:1rem}
 #maps span {font:750 20rem/1 'PingFang SC','Microsoft YaHei',system-ui,sans-serif}
 #maps svg {width:27rem;height:27rem}
@@ -309,8 +312,8 @@ h2 {font-size:36rem;letter-spacing:4rem; color:var(--gold)}
   .card{height:135rem;width:118rem;padding-bottom:6rem}
   .card-art{height:88rem;top:-12rem}
   .card strong{line-height:1.2}
-  #hud{top:16rem}
-  #banner{top:-16rem}
+  #hud{top:max(16rem,env(safe-area-inset-top))}
+  #banner{top:min(-16rem,calc(0px - env(safe-area-inset-top)))}
   #hint,#notice{top:98rem}
   kbd{display:none}
   .control{height:72rem;width:72rem}
@@ -530,14 +533,16 @@ nav {position:relative}
   .length{font-size:18rem}
 }
 @media(max-aspect-ratio:1/1){
-  #intel{font-size:23rem;height:53rem}
+  #fullscreen {position:absolute;right:0;top:calc(100% + 13rem);height:53rem}
+  #intel{right:71rem;font-size:23rem;height:53rem}
   .entry strong,.entry b {font-size:26rem}
   .entry small {font-size:21rem}
   #window.library,#window.gifts {padding:38rem 20rem 26rem}
   .gift small {font-size:23rem}
 }
 @media(max-aspect-ratio:4/5){
-  #intel {height:76rem;top:calc(100% + 17rem);font-size:30rem}
+  #fullscreen {height:76rem;top:calc(100% + 17rem)}
+  #intel {right:97rem;height:76rem;top:calc(100% + 17rem);font-size:30rem}
   #intel i {width:54rem;height:54rem}
   #intel svg {width:21rem;height:17rem}
   #combo {top:268rem;right:64rem;font-size:41rem}
@@ -681,6 +686,12 @@ nav {position:relative}
         <svg viewBox="0 0 25 20" aria-hidden="true"><path d="M1 2Q1 0 3 1L13 9V2Q13 0 15 1L24 9Q25 10 24 11L15 19Q13 20 13 18V11L3 19Q1 20 1 18Z"/></svg>
       </button>
       <button id="pause" class="control" aria-label="暂停游戏"><svg viewBox="0 0 30 30" aria-hidden="true"><rect x="4" y="3" width="8" height="24" rx="2"/><rect x="18" y="3" width="8" height="24" rx="2"/></svg></button>
+      <button id="fullscreen" class="control" type="button" aria-label="进入全屏" title="进入全屏">
+        <svg viewBox="0 0 32 32" aria-hidden="true" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+          <path class="expand" d="M12 4H4v8M20 4h8v8M4 20v8h8M28 20v8h-8"/>
+          <path class="shrink" d="M4 12h8V4M28 12h-8V4M12 28v-8H4M20 28v-8h8"/>
+        </svg>
+      </button>
       <button id="intel" class="control" aria-haspopup="dialog">
         <span></span><span class="portraits"></span>
         <svg viewBox="0 0 18 12" aria-hidden="true"><path d="m2 2 7 7 7-7" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" fill="none"/></svg>
@@ -4783,6 +4794,36 @@ globalThis.MAPS = [
     $('#speed').classList.toggle('fast',speed>1);
     sound.play('click');
   }
+  const isFullscreen=()=>!!(document.fullscreenElement||document.webkitFullscreenElement);
+  function syncFullscreen(){
+    const active=isFullscreen(),button=$('#fullscreen');
+    button.classList.toggle('active',active);
+    button.title=active?'退出全屏':'进入全屏';
+    button.setAttribute('aria-label',button.title);
+    const menu=$('#window [data-do="fullscreen"]');
+    if(menu)label(menu,button.title);
+  }
+  function fullscreenError(){
+    const message='当前浏览器未允许网页全屏';
+    const warning=$('#veil:not([hidden]) #fullscreen-error');
+    if(warning){warning.textContent=message;warning.hidden=false}
+    else notice(message,3000);
+  }
+  async function toggleFullscreen(){
+    const root=document.documentElement;
+    const warning=$('#fullscreen-error');
+    if(warning)warning.hidden=true;
+    try{
+      if(isFullscreen()){
+        if(document.exitFullscreen)await document.exitFullscreen();
+        else await document.webkitExitFullscreen();
+      }else if(root.requestFullscreen){
+        await root.requestFullscreen({navigationUI:'hide'});
+      }else if(root.webkitRequestFullscreen){
+        await root.webkitRequestFullscreen();
+      }else fullscreenError();
+    }catch{fullscreenError()}
+  }
   function start(){
     if(!canPlay())return;
     if(game.phase==='battle'){
@@ -5322,7 +5363,9 @@ globalThis.MAPS = [
     }else if(key==='pause'){
       title='游戏暂停';
       content='<p><button class="map-link" data-do="maps">'+game.map.name+'  ▾</button>　·　'+(game.endless?'无尽 ':'第 ')+game.wave+' 波</p>'+
-        '<p><button class="map-link" data-book="all">怪物图鉴</button>　·　<button class="map-link" data-book="perks">本局强化 '+game.perks.length+' 项</button></p>';
+        '<p><button class="map-link" data-book="all">怪物图鉴</button>　·　<button class="map-link" data-book="perks">本局强化 '+game.perks.length+' 项</button>　·　'+
+        '<button class="map-link" data-do="fullscreen">'+$('#fullscreen').title+'</button></p>'+
+        '<p id="fullscreen-error" role="status" hidden></p>';
       buttons=option('guide','玩法说明')+option('confirm','重新开始')+option('resume','继续游戏',true);
     }else if(key==='guide'){
       title='守卫手册';
@@ -5467,6 +5510,11 @@ globalThis.MAPS = [
     $('#start').addEventListener('click',start);
     $('#sound').addEventListener('click',toggleSound);
     $('#speed').addEventListener('click',changeSpeed);
+    $('#fullscreen').addEventListener('click',toggleFullscreen);
+    document.addEventListener('fullscreenchange',syncFullscreen);
+    document.addEventListener('webkitfullscreenchange',syncFullscreen);
+    document.addEventListener('webkitfullscreenerror',fullscreenError);
+    syncFullscreen();
     $('#pause').addEventListener('click',()=>openModal('pause'));
     $('#maps').addEventListener('click',()=>openModal('maps'));
     $('#banner').addEventListener('click',()=>openIntel('wave'));
@@ -5510,6 +5558,7 @@ globalThis.MAPS = [
         return;
       }
       const action=btn.dataset.do;
+      if(action==='fullscreen'){toggleFullscreen();return}
       if(modal==='actor'){actorControl(action);return}
       if(action==='restart'){closeModal();init()}
       else if(action==='retry'){
